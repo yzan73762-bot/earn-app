@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>اربح وشاهد</title>
-    <script src="https://telegram.org"></script>
-    <script src="https://adsgram.ai"></script>
+    <script>
+        document.write('<scr'+'ipt src="https://'+'telegram.org/js/telegram-web-app.js"></scr'+'ipt>');
+        document.write('<scr'+'ipt src="https://'+'sad.adsgram.ai/js/sad.min.js"></scr'+'ipt>');
+    </script>
     <style>
         body {
             font-family: Tahoma, Arial, sans-serif;
@@ -54,29 +56,30 @@
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        window.onload = function() {
+            const tg = window.Telegram ? window.Telegram.WebApp : null;
+            if (tg) tg.expand();
 
-        let points = parseInt(localStorage.getItem('user_points')) || 0;
-        document.getElementById('score').innerText = points;
+            let points = parseInt(localStorage.getItem('user_points')) || 0;
+            document.getElementById('score').innerText = points;
 
-        // ضع رقم الإعلان الخاص بك مكان 0000 لاحقاً
-        const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "0000" }) : null;
+            const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "69505" }) : null;
 
-        document.getElementById('watchBtn').addEventListener('click', () => {
-            if (AdController) {
-                AdController.show().then((result) => {
-                    points += 10;
-                    localStorage.setItem('user_points', points);
-                    document.getElementById('score').innerText = points;
-                    alert('تمت إضافة 10 نقاط إلى رصيدك بنجاح!');
-                }).catch((result) => {
-                    alert('لا تتوفر إعلانات حالياً، حاول مرة أخرى بعد قليل.');
-                });
-            } else {
-                alert('جاري تجهيز نظام الإعلانات...');
-            }
-        });
+            document.getElementById('watchBtn').addEventListener('click', () => {
+                if (AdController) {
+                    AdController.show().then((result) => {
+                        points += 10;
+                        localStorage.setItem('user_points', points);
+                        document.getElementById('score').innerText = points;
+                        alert('تمت إضافة 10 نقاط إلى رصيدك بنجاح!');
+                    }).catch((result) => {
+                        alert('لا تتوفر إعلانات حالياً، حاول مرة أخرى بعد قليل.');
+                    });
+                } else {
+                    alert('جاري تجهيز نظام الإعلانات...');
+                }
+            });
+        };
     </script>
 </body>
 </html>
