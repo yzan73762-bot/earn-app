@@ -1,85 +1,71 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اربح وشاهد</title>
-    <script>
-        document.write('<scr'+'ipt src="https://'+'telegram.org/js/telegram-web-app.js"></scr'+'ipt>');
-        document.write('<scr'+'ipt src="https://'+'sad.adsgram.ai/js/sad.min.js"></scr'+'ipt>');
-    </script>
-    <style>
-        body {
-            font-family: Tahoma, Arial, sans-serif;
-            background-color: #121212;
-            color: #ffffff;
-            text-align: center;
-            padding: 20px;
-            margin: 0;
-        }
-        .card {
-            background: #1e1e1e;
-            border-radius: 15px;
-            padding: 25px;
-            margin-top: 30px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-        .points {
-            font-size: 36px;
-            color: #00e676;
-            font-weight: bold;
-            margin: 15px 0;
-        }
-        .btn {
-            background: linear-gradient(45deg, #00c853, #00e676);
-            color: #000;
-            border: none;
-            padding: 15px 30px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 10px;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 15px;
-        }
-        .btn:active {
-            transform: scale(0.98);
-        }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h2>مرحباً بك في بوت اربح وشاهد 🎬</h2>
-        <p>رصيد نقاطك الحالي:</p>
-        <div class="points" id="score">0</div>
-        <button class="btn" id="watchBtn">شاهد إعلان واجمع 10 نقاط 🎁</button>
-    </div>
-
-    <script>
-        window.onload = function() {
-            const tg = window.Telegram ? window.Telegram.WebApp : null;
-            if (tg) tg.expand();
-
-            let points = parseInt(localStorage.getItem('user_points')) || 0;
-            document.getElementById('score').innerText = points;
-
-            const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "69505" }) : null;
-
-            document.getElementById('watchBtn').addEventListener('click', () => {
+document.getElementById('watchBtn').addEventListener('click', () => {
                 if (AdController) {
-                    AdController.show().then((result) => {
+                    AdController.show().then(() => {
                         points += 10;
                         localStorage.setItem('user_points', points);
-                        document.getElementById('score').innerText = points;
+                        scoreEl.innerText = points;
                         alert('تمت إضافة 10 نقاط إلى رصيدك بنجاح!');
-                    }).catch((result) => {
+                    }).catch(() => {
                         alert('لا تتوفر إعلانات حالياً، حاول مرة أخرى بعد قليل.');
                     });
                 } else {
                     alert('جاري تجهيز نظام الإعلانات...');
                 }
             });
+
+            const modal = document.getElementById('withdrawModal');
+            document.getElementById('openWithdrawBtn').addEventListener('click', () => {
+                if (points < 5000) {
+                    alert('عذراً! الحد الأدنى للسحب هو 5,000 نقطة. رصيدك الحالي: ' + points + ' نقطة.');
+                } else {
+                    modal.style.display = 'block';
+                }
+            });
+
+            document.getElementById('closeModalBtn').addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+
+            document.getElementById('submitWithdrawBtn').addEventListener('click', () => {
+                const method = document.getElementById('method').value;
+                const wallet = document.getElementById('walletInput').value.trim();
+                if (!wallet) {
+                    alert('الرجاء كتابة رقم حسابك أو عنوان محفظتك أولاً!');
+                    return;
+                }
+                const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.first_name : 'مستخدم';
+                const msg = encodeURIComponent(
+                    'طلب سحب جديد من بوت اربح وشاهد:\n' +
+                    '- الاسم: ' + user + '\n' +
+                    '- النقاط المسحوبة: ' + points + ' نقطة\n' +
+                    '- وسيلة الدفع: ' + method + '\n' +
+                    '- رقم الحساب/المحفظة: ' + wallet
+                );
+                
+                points = 0;
+                localStorage.setItem('user_points', points);
+                scoreEl.innerText = points;
+                modal.style.display = 'none';
+
+                const adminUrl = 'https://' + 't.me/yzanayzana511?text=' + msg;
+                if (tg) {
+                    tg.openTelegramLink(adminUrl);
+                } else {
+                    window.open(adminUrl, '_blank');
+                }
+            });
+
+            document.getElementById('inviteBtn').addEventListener('click', () => {
+                const botLink = 'https://' + 't.me/IrbahWaShahid_bot/app';
+                const shareText = encodeURIComponent('اربح المال بسهولة من مشاهدة الإعلانات عبر تطبيق اربح وشاهد! جربه الآن:');
+                const shareUrl = 'https://' + 't.me/share/url?url=' + encodeURIComponent(botLink) + '&text=' + shareText;
+                if (tg) {
+                    tg.openTelegramLink(shareUrl);
+                } else {
+                    window.open(shareUrl, '_blank');
+                }
+            });
         };
     </script>
 </body>
-</html>
+                </html>
