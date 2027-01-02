@@ -65,7 +65,7 @@
             const tg = window.Telegram ? window.Telegram.WebApp : null;
             if (tg) tg.expand();
             updateUI();
-            const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "69505" }) : null;
+            const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "69776" }) : null;
             document.getElementById('watchBtn').addEventListener('click', () => {
                 if (AdController) {
                     AdController.show().then(() => { tries += 3; updateUI(); alert('تمت إضافة +3 محاولات لعب جديدة!'); })
