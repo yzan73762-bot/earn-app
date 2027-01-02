@@ -3,30 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اربح وشاهد</title>
+    <title>اربح وشاهد - لعبة الكنز</title>
     <script>
         document.write('<scr'+'ipt src="https://'+'telegram.org/js/telegram-web-app.js"></scr'+'ipt>');
         document.write('<scr'+'ipt src="https://'+'sad.adsgram.ai/js/sad.min.js"></scr'+'ipt>');
-    </script><style>
+    </script>
+    <style>
         body { font-family: Tahoma, Arial, sans-serif; background: #121212; color: #fff; text-align: center; padding: 15px; margin: 0; }
-        .card { background: #1e1e1e; border-radius: 15px; padding: 20px; margin-top: 15px; }
-        .points { font-size: 38px; color: #00e676; font-weight: bold; margin: 10px 0; }
-        .btn { background: #00e676; color: #000; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 10px; width: 100%; margin-top: 12px; }
+        .card { background: #1e1e1e; border-radius: 15px; padding: 20px; margin-top: 10px; }
+        .points { font-size: 36px; color: #00e676; font-weight: bold; margin: 8px 0; }
+        .boxes { display: flex; justify-content: space-around; margin: 18px 0; gap: 10px; }
+        .box { background: #2c2c2c; border: 2px solid #ffc400; border-radius: 12px; padding: 18px 10px; font-size: 28px; flex: 1; cursor: pointer; }
+        .btn { background: #00e676; color: #000; border: none; padding: 13px; font-size: 15px; font-weight: bold; border-radius: 10px; width: 100%; margin-top: 10px; }
         .btn-withdraw { background: #ffc400; color: #000; }
         .btn-invite { background: #00b0ff; color: #fff; }
-        .modal { display: none; background: #252525; border-radius: 15px; padding: 20px; margin-top: 15px; text-align: right; }
-        input, select { width: 100%; padding: 12px; margin: 8px 0 15px 0; border-radius: 8px; background: #121212; color: #fff; border: 1px solid #555; box-sizing: border-box; }
+        .modal { display: none; background: #252525; border-radius: 15px; padding: 18px; margin-top: 12px; text-align: right; }
+        input, select { width: 100%; padding: 11px; margin: 8px 0 12px 0; border-radius: 8px; background: #121212; color: #fff; border: 1px solid #555; box-sizing: border-box; }
     </style>
 </head><body>
     <div class="card">
-        <h2>مرحباً بك في اربح وشاهد 🎬</h2>
-        <p>رصيد نقاطك الحالي:</p>
-        <div class="points" id="score">0</div>
-        <p style="font-size:12px;color:#aaa;">كل 5,000 نقطة = 0.25$ (الحد الأدنى 5,000 نقطة)</p>
-        <button class="btn" id="watchBtn">شاهد إعلان واجمع 10 نقاط 🎁</button>
+        <h2>لعبة صندوق الكنز 🎁</h2>
+        <p>نقاطك: <span class="points" id="score">0</span> | المحاولات: <b id="tries" style="color:#ffc400;">5</b></p>
+        <p style="font-size:13px;color:#ccc;">اختر أحد الصناديق الثلاثة لتربح نقاطاً مجانية!</p>
+        <div class="boxes">
+            <div class="box" onclick="playGame()">🎁</div>
+            <div class="box" onclick="playGame()">🎁</div>
+            <div class="box" onclick="playGame()">🎁</div>
+        </div>
+        <button class="btn" id="watchBtn">احصل على +3 محاولات لعب (إعلان) 🎬</button>
         <button class="btn btn-withdraw" id="openWithdrawBtn">سحب الأرباح 💸</button>
         <button class="btn btn-invite" id="inviteBtn">ادعُ أصدقاءك واربح 👥</button>
-    </div><div class="modal" id="withdrawModal">
+    </div>
+    <div class="modal" id="withdrawModal">
         <h3>طلب سحب الأرباح 💸</h3>
         <select id="method">
             <option value="شام كاش">شام كاش (ShamCash)</option>
@@ -37,21 +45,34 @@
         <button class="btn btn-withdraw" id="submitWithdrawBtn">إرسال طلب السحب ✅</button>
         <button class="btn" style="background:#444;color:#fff;" id="closeModalBtn">إلغاء</button>
     </div><script>
-        window.onload = function() {
+        let points = parseInt(localStorage.getItem('user_points')) || 0;
+        let tries = localStorage.getItem('user_tries') !== null ? parseInt(localStorage.getItem('user_tries')) : 5;
+        function updateUI() {
+            document.getElementById('score').innerText = points;
+            document.getElementById('tries').innerText = tries;
+            localStorage.setItem('user_points', points);
+            localStorage.setItem('user_tries', tries);
+        }
+        function playGame() {
+            if (tries <= 0) { alert('انتهت محاولاتك! اضغط على زر الإعلان للحصول على +3 محاولات إضافية.'); return; }
+            tries--;
+            const rewards = new Array(10, 20, 50, 0, 15);
+            const win = rewards[Math.floor(Math.random() * rewards.length)];
+            points += win;
+            updateUI();
+            alert(win > 0 ? 'مبروك! ربحت ' + win + ' نقطة من الصندوق!' : 'حظاً أوفر في المحاولة القادمة! الصندوق فارغ.');
+        }window.onload = function() {
             const tg = window.Telegram ? window.Telegram.WebApp : null;
             if (tg) tg.expand();
-            let points = parseInt(localStorage.getItem('user_points')) || 0;
-            const scoreEl = document.getElementById('score');
-            scoreEl.innerText = points;
+            updateUI();
             const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "69505" }) : null;
             document.getElementById('watchBtn').addEventListener('click', () => {
                 if (AdController) {
-                    AdController.show().then(() => {
-                        points += 10; localStorage.setItem('user_points', points); scoreEl.innerText = points;
-                        alert('تمت إضافة 10 نقاط!');
-                    }).catch(() => alert('لا تتوفر إعلانات حالياً، حاول بعد قليل.'));
+                    AdController.show().then(() => { tries += 3; updateUI(); alert('تمت إضافة +3 محاولات لعب جديدة!'); })
+                    .catch(() => alert('لا تتوفر إعلانات حالياً، حاول بعد قليل.'));
                 }
-            });const modal = document.getElementById('withdrawModal');
+            });
+            const modal = document.getElementById('withdrawModal');
             document.getElementById('openWithdrawBtn').addEventListener('click', () => {
                 if (points < 5000) alert('الحد الأدنى للسحب 5,000 نقطة. رصيدك: ' + points);
                 else modal.style.display = 'block';
@@ -62,12 +83,12 @@
                 if (!wallet) return alert('اكتب رقم حسابك أولاً!');
                 const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.first_name : 'مستخدم';
                 const msg = encodeURIComponent('طلب سحب:\nالاسم: ' + user + '\nالنقاط: ' + points + '\nالوسيلة: ' + document.getElementById('method').value + '\nالحساب: ' + wallet);
-                points = 0; localStorage.setItem('user_points', 0); scoreEl.innerText = 0; modal.style.display = 'none';
+                points = 0; updateUI(); modal.style.display = 'none';
                 const url = 'https://' + 't.me/yzanayzana511?text=' + msg;
                 tg ? tg.openTelegramLink(url) : window.open(url, '_blank');
             });
             document.getElementById('inviteBtn').addEventListener('click', () => {
-                const url = 'https://' + 't.me/share/url?url=' + encodeURIComponent('https://' + 't.me/IrbahWaShahid_bot/app') + '&text=' + encodeURIComponent('اربح من مشاهدة الإعلانات عبر بوت اربح وشاهد:');
+                const url = 'https://' + 't.me/share/url?url=' + encodeURIComponent('https://' + 't.me/IrbahWaShahid_bot/app') + '&text=' + encodeURIComponent('العب واربح النقاط في لعبة صندوق الكنز:');
                 tg ? tg.openTelegramLink(url) : window.open(url, '_blank');
             });
         };
